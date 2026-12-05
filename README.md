@@ -1,0 +1,179 @@
+# Run DeepSeek V4.1 Flash 1017 uncensored locally on Windows
+
+DeepSeek V4.1 Flash 1017 uncensored runs locally on one NVIDIA GPU through [Strata](https://strata.atomgit.com/DEEPSEEK41.html). This repo is a Windows launcher for that server: `Strata.bat` opens a menu, writes the launch file, starts the model on port 8081, and saves chats when you quit. The weights are not included. Download the IQ2_XS GGUF from Hugging Face and point the menu at it.
+
+The build used here is the 2.25 bpw IQ2_XS quant, GSQ-RCO, with refusals edited out of the dense layers. The routed experts are the original ISTA-DASLab quant. The local API is OpenAI-compatible at `http://127.0.0.1:8081/v1/chat/completions` and the model id is `deepseek-v4.1-flash`.
+
+## What you need
+
+| | |
+| --- | --- |
+| GPU | One NVIDIA card. Strata's published floor for this model is 12 GB. The launcher was written on a 16 GB RTX 5070 Ti |
+| RAM | Enough to hold the experts if you want them in memory. IQ2_XS is about 145 GB of experts once they are copied in. This PC has 256 GB, so the menu's `auto` setting copies them. With less RAM, `auto` leaves them on the SSD |
+| Disk | About 266 GB on an NVMe: 155 GB for the IQ2_XS backbone and 111 GB for the Engram table. The DSpark drafter is another 8 GB and is not loaded by this launch. A hard drive or a USB disk makes every token wait on the Engram lookup |
+| OS | Windows. Strata's DeepSeek engine is installed first. The launcher starts `python -m serve.server` from `%LOCALAPPDATA%\Strata\terminal\current` |
+| Runtime | Strata's `strata-dsv41` engine. This menu does not start llama.cpp |
+
+Stock GGUFs also load in llama.cpp b11870 or newer. That is a different runtime. The files and the start command below are for Strata.
+
+## Which files to download
+
+Download these two pieces. Do not look for them in this repo.
+
+| File | Size | What it is |
+| --- | --- | --- |
+| `DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00004.gguf` through `00004` | 155 GB | Uncensored IQ2_XS backbone, four shards |
+| `DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf` | 111 GB | Shared Engram table. Same file for every quant. Stays on the NVMe |
+| `dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf` | 8 GB | DSpark drafter. Ships with the pack. This launch does not pass `--dspark`, so the engine leaves it unloaded |
+
+- Backbone: [AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF)
+- Engram, and the stock quants if you want them: [ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF)
+- How Strata places the model: [DeepSeek-V4.1-Flash](https://strata.atomgit.com/DEEPSEEK41.html)
+
+```bash
+hf download AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF --include "*IQ2_XS*" --local-dir ds-unc-xs
+hf download ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF --include "*Engram*" "*dspark*" --local-dir ds-unc-xs
+```
+
+IQ2_XS is the 2.25 bpw set. IQ2_XXS is 2.00 bpw and about 138 GB of backbone. IQ1_M is 1.75 bpw and about 121 GB. All three share the one Engram file. This launcher's menu row is the uncensored IQ2_XS pack.
+
+AtomicChat's edit replaces three dense tensors and leaves the 384 routed experts as ISTA shipped them. Their card has the measured refusal and MMLU numbers.
+
+## How to start it
+
+1. Install Strata and let it download the DeepSeek engine for your GPU.
+2. Put the four IQ2_XS shards and the Engram file where the launch JSON's `--pack` path can see them.
+3. Double-click `Strata.bat`.
+4. Choose `1` for 2.25 bpw, then `S` to start.
+
+The server listens on `0.0.0.0:8081`. From this PC the base URL is `http://127.0.0.1:8081/v1`. Chat completions are `http://127.0.0.1:8081/v1/chat/completions`. The key is the `api_key` already in your launch JSON. It is not published here.
+
+A client that sends its own temperature or reasoning effort overrides the menu. This pack's template accepts `low` (50), `high` (75), and `max` (100), or a whole number from 1 to 100. This copy's saved default is `max`. The menu still lists `medium`, and Strata's test template maps that word to 62, but the chat template in this IQ2_XS pack does not. Sending `medium` makes that template reject the request.
+
+## VS Code
+
+On this PC, VS Code calls the server itself, so `127.0.0.1` works. Put this in `%APPDATA%\Code\User\chatLanguageModels.json`. Replace the secret with the input VS Code already stored for your API key. Do not paste the key in as plain text. A literal key in this file is sent as an empty Bearer token.
+
+The Copilot block sets the thinking level. Its path has to match the provider `name` above it. This example uses `Local`.
+
+```json
+[
+	{
+		"name": "Local",
+		"vendor": "customendpoint",
+		"apiKey": "${input:chat.lm.secret.YOUR_SECRET}",
+		"apiType": "chat-completions",
+		"models": [
+			{
+				"id": "deepseek-v4.1-flash",
+				"name": "DeepSeek V4.1 Flash",
+				"url": "http://127.0.0.1:8081/v1/chat/completions",
+				"toolCalling": true,
+				"vision": true,
+				"maxInputTokens": 917504,
+				"maxOutputTokens": 131072,
+				"thinking": true,
+				"supportsReasoningEffort": [
+					"low",
+					"medium",
+					"high",
+					"max"
+				],
+				"reasoningEffortFormat": "chat-completions"
+			}
+		]
+	},
+	{
+		"name": "Copilot",
+		"vendor": "agent-host-copilotcli",
+		"settings": {
+			"customendpoint/Local/deepseek-v4.1-flash": {
+				"thinkingLevel": "max"
+			}
+		}
+	}
+]
+```
+
+`thinkingLevel` is `max`. The picker still lists `medium` because VS Code will offer it, but this pack's template rejects that word. Choose `low`, `high`, or `max`.
+
+The URL includes `/chat/completions`. That is what VS Code wants. Cursor does not.
+
+## Cursor
+
+Cursor does not call `127.0.0.1` on your PC. Its own servers build the prompt and then call the base URL, so localhost is their machine, not yours. Put a public HTTPS address in front of port 8081, then:
+
+1. Open **Cursor Settings → Models**.
+2. Turn **OpenAI API Key** on and paste the same key as `api_key` in the launch JSON.
+3. Turn on **Override OpenAI Base URL** and set it to `https://your-host/v1`. Stop at `/v1`. If the box contains `/chat/completions`, Cursor asks for a path the server answers 404 to.
+4. Add a custom model with the id `deepseek-v4.1-flash` and enable it.
+5. Start a new chat and pick that model.
+
+Pick `deepseek-v4.1-flash`, not Cursor's own DeepSeek entry, and not Grok, Composer, or Auto. Those names are looked up on Cursor's servers. With the override on, that lookup returns "We're having trouble finding the resource you requested."
+
+The override applies to every OpenAI-style model in that Cursor profile. Turn **OpenAI API Key** off when you want Cursor's own models. `Ctrl+Shift+0` toggles the saved key and the override without clearing them. Tab, Auto, and Cloud Agents do not use this override.
+
+## The menu
+
+The first screen lists the model and the split it will use: RAM, SSD, and VRAM left after the reserve.
+
+| Key | What it does |
+| --- | --- |
+| Model number | Open settings for that pack |
+| S | Save the settings and start the server |
+| B | Back to the model list |
+| Stop | End the server immediately. Chats in memory are not written |
+| Stored conversations | Show saved chats: time, size, token count, slot, quant |
+| Delete stored conversations | Delete those files after you type `YES` |
+| Q on the model list | Close the menu |
+| Q on the stats screen | Save chats, then unload |
+
+While the model is up, the window tails the engine log and prints a line every 5 seconds: state, tokens per second, GPU use, GPU memory, and free RAM.
+
+Q on the stats screen asks the server to unload. The server writes the conversation slots, stays loaded for 20 seconds after that save starts, then exits. The launcher waits until the log shows the write. It then closes the server and clears the Windows standby list, which needs an administrator prompt. If the slots are not written, the model is left loaded. Stop on the main menu does not save.
+
+Saved chats are `slot-*.bin` files in `%LOCALAPPDATA%\Strata\launch\ds4-slots`. A chat still inside the running server does not appear there until a save.
+
+## Settings worth setting
+
+The menu writes the launch JSON, including every copy of the argument list. `auto` removes that flag and leaves the engine default. A running server keeps the flags it was started with. The next start picks up a change.
+
+For a local DeepSeek V4.1 Flash box, these are the ones that change fit and speed:
+
+- **Experts in RAM.** `auto` copies them into RAM when they fit beside about 9 GB free, and leaves them on the SSD when they do not. `yes` forces the copy and, on this engine, skips saving conversations. Leave it on `auto`.
+- **VRAM reserve.** Free graphics memory for the prompt buffer. A larger reserve keeps more hot experts on the GPU. A small one builds a longer prompt chunk and a slower reply.
+- **CPU threads and experts per word.** This model picks 6 experts per token. The menu can ask for fewer. Threads are the CPU cores that compute the experts the GPU does not hold.
+- **Vision.** On, off, kept on the GPU, or loaded only when an image arrives.
+- **DSpark.** The 8 GB Q8 drafter, `dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf`. On this model the engine leaves it unloaded: the routed experts are far larger than the GPU, and the extra checks do not pay. The saved launch has no `--dspark` flag. Confidence stays at 0.65 for when it is turned on.
+- **Conversation folder and chats in RAM.** How much disk the saved chats may use.
+- **Reasoning effort, thinking budget, output cap.** Used when the request does not set them. Names this pack renders are `low` (50), `high` (75), and `max` (100). `medium` is not one of them.
+- **Idle unload.** Minutes with no request before the model unloads, or off.
+- **Sampling.** Temperature, top p, min p, top k, penalties, seed, stop text.
+
+The rest of the menu is GPU count, tensor parallel, SSD cache, expert cache, arena pin, and the prompt chunk. Same screen, same save.
+
+## Common questions
+
+**Can I run DeepSeek V4.1 Flash 1017 uncensored on one GPU?**  
+Yes. The backbone does not have to fit in VRAM. Strata keeps a few hot experts on the GPU, computes the rest on the CPU, and reads the Engram table from the NVMe a few rows per token. One 12 GB NVIDIA card is the published floor.
+
+**How much disk and RAM does the uncensored IQ2_XS pack use?**  
+About 155 GB for the four shards and 111 GB for the Engram file. Copying the experts into RAM takes about 145 GB more of system memory. Engram is not copied into RAM.
+
+**What is the local API URL?**  
+`http://127.0.0.1:8081/v1/chat/completions`. Model id `deepseek-v4.1-flash`. Send the API key from your launch JSON as a Bearer token.
+
+**Does quitting the window lose the chat?**  
+Q on the stats screen saves, then unloads. Closing with Stop, or starting a second model, does not save the chat that is only in memory.
+
+**Where are the weights?**  
+[AtomicChat's uncensored IQ2_XS GGUF](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF) and [ISTA-DASLab's Engram file](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF). This repo is the launcher.
+
+## Reference numbers
+
+Measured on an i9-14900KF, 256 GB DDR5, RTX 5070 Ti. Later launches changed the reserve, thread count, vision, and reasoning effort. Read the date before quoting a speed.
+
+- 8 Nov 2026, engine 0.1.58, thinking off: IQ2_XS read long prompts at about 900–1,200 tok/s and replied at about 12–17 tok/s.
+- 24 Nov 2026, engine 0.1.59, 1,625 MiB reserve, effort `high`: cold prompt 837 tok/s, reply 21.9 tok/s over 269 requests.
+
+Quality numbers for the quant and the uncensored edit are on the [AtomicChat card](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF) and the [Strata DeepSeek page](https://strata.atomgit.com/DEEPSEEK41.html).
