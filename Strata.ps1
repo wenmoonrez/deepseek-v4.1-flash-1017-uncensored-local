@@ -496,29 +496,6 @@ function Save-Settings($model, $settings) {
     Set-SharedOutput $model.Config $settings.MaxTokens
 }
 
-function Read-Reserve([string]$current) {
-    $entered = Read-Host "VRAM reserve in MiB, or auto [$current]"
-    if ([string]::IsNullOrWhiteSpace($entered)) { return $current }
-    if ($entered.Trim().ToLowerInvariant() -eq 'auto') { return 'auto' }
-    $number = 0
-    if (-not [int]::TryParse($entered, [ref]$number) -or $number -lt 0) {
-        Write-Host 'Enter a whole number, or auto. Kept the current value.'
-        return $current
-    }
-    return "$number"
-}
-
-function Read-Number([string]$label, [string]$current) {
-    $entered = Read-Host "$label [$current]"
-    if ([string]::IsNullOrWhiteSpace($entered)) { return $current }
-    $number = 0
-    if (-not [int]::TryParse($entered, [ref]$number) -or $number -lt 1) {
-        Write-Host 'Enter a whole number above 0. Kept the current value.'
-        return $current
-    }
-    return "$number"
-}
-
 function Read-Float([string]$label, [string]$current, [double]$min, [double]$max) {
     $entered = Read-Host "$label from $min to $max [$current]"
     if ([string]::IsNullOrWhiteSpace($entered)) { return $current }
@@ -569,31 +546,6 @@ function Read-Text([string]$label, [string]$current) {
     return $value
 }
 
-function Next-Policy([string]$current) {
-    switch ($current) {
-        'auto' { return 'lru' }
-        'lru' { return 'lfu' }
-        'lfu' { return 'lfulru' }
-        default { return 'auto' }
-    }
-}
-
-function Next-InRam([string]$current) {
-    switch ($current) {
-        'yes' { return 'auto' }
-        'auto' { return 'no' }
-        default { return 'yes' }
-    }
-}
-
-function Next-DSpark([string]$current) {
-    switch ($current) {
-        'auto' { return 'on' }
-        'on' { return 'none' }
-        default { return 'auto' }
-    }
-}
-
 function Get-ListenerPid {
     $conn = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($conn) { return [int]$conn.OwningProcess }
@@ -605,8 +557,8 @@ function Stop-RunningModel {
     $owner = Get-ListenerPid
     if ($owner) { $ids.Add($owner) }
     Get-CimInstance Win32_Process | Where-Object {
-        $_.Name -eq 'strata-dsv41.exe' -or $_.Name -eq 'ds41_generate.exe' -or
-        ($_.CommandLine -and $_.CommandLine -match 'serve\.server|serve_ds41\.py')
+        $_.Name -eq 'strata-dsv41.exe' -or
+        ($_.CommandLine -and $_.CommandLine -match 'serve\.server')
     } | ForEach-Object { $ids.Add([int]$_.ProcessId) }
     if (Test-Path $PidFile) {
         $saved = 0
