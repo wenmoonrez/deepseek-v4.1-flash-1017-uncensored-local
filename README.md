@@ -101,17 +101,21 @@ The URL includes `/chat/completions`. That is what VS Code wants. Cursor does no
 
 ## Cursor
 
-Cursor does not call `127.0.0.1` on your PC. Its own servers build the prompt and then call the base URL, so localhost is their machine, not yours. Put a public HTTPS address in front of port 8081, then:
+Cursor does not call `127.0.0.1` on your PC. Its own servers build the prompt and then call the base URL, so localhost is their machine, not yours. Put a public HTTPS address in front of port 8081. Open **Cursor Settings → Models**. The screen should look like this:
 
-1. Open **Cursor Settings → Models**.
-2. Turn **OpenAI API Key** on and paste the same key as `api_key` in the launch JSON.
-3. Turn on **Override OpenAI Base URL** and set it to `https://your-host/v1`. Stop at `/v1`. If the box contains `/chat/completions`, Cursor asks for a path the server answers 404 to.
-4. Add a custom model with the id `deepseek-v4.1-flash` and enable it.
-5. Start a new chat and pick that model.
+| Setting | Value |
+| --- | --- |
+| Custom model | `deepseek-v4.1-flash`, toggle on |
+| API Key | The same key as `api_key` in the launch JSON |
+| Use OpenAI API Key | On. Cursor shows **Secret saved** |
+| Override OpenAI Base URL | On |
+| Base URL | `https://myllm.com/v1/` |
 
-Pick `deepseek-v4.1-flash`, not Cursor's own DeepSeek entry, and not Grok, Composer, or Auto. Those names are looked up on Cursor's servers. With the override on, that lookup returns "We're having trouble finding the resource you requested."
+`https://myllm.com/v1/` is the shape, not a real host. Use the public name that forwards to this PC, and stop at `/v1/`. If the box contains `/chat/completions`, Cursor asks for a path the server answers 404 to.
 
-The override applies to every OpenAI-style model in that Cursor profile. Turn **OpenAI API Key** off when you want Cursor's own models. `Ctrl+Shift+0` toggles the saved key and the override without clearing them. Tab, Auto, and Cloud Agents do not use this override.
+Add the model with **+ Add Custom Model**, then turn its switch on. Start a new chat and pick `deepseek-v4.1-flash`, not Cursor's own DeepSeek entry, and not Grok, Composer, or Auto. Those names are looked up on Cursor's servers. With the override on, that lookup returns "We're having trouble finding the resource you requested."
+
+The override applies to every OpenAI-style model in that Cursor profile. Turn **Use OpenAI API Key** off when you want Cursor's own models. The saved key and base URL stay put. `Ctrl+Shift+0` toggles them. Tab, Auto, and Cloud Agents do not use this override.
 
 ## The menu
 
