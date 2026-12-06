@@ -138,6 +138,34 @@ Q on the stats screen asks the server to unload. The server writes the conversat
 
 Saved chats are `slot-*.bin` files in `%LOCALAPPDATA%\Strata\launch\ds4-slots`. A chat still inside the running server does not appear there until a save.
 
+## Option 1 defaults
+
+These are the settings option 1 starts with. In the menu each one is the first choice and is marked **The default**. A request that sends its own sampling or effort still overrides that request.
+
+| Setting | Default |
+| --- | --- |
+| VRAM reserve | 2400 MiB |
+| CPU threads | 22 |
+| Experts per word | 5 |
+| Context | 1,048,576 tokens |
+| Experts in RAM | auto |
+| Vision | on, tower in RAM, loaded on the first picture |
+| DSpark | auto, which leaves it unloaded on this PC. Confidence 0.65 |
+| Parallel requests | 1. The `--parallel` flag is left out |
+| Long prompts | off |
+| Prompt chunk | 4096 |
+| Expert cache | off |
+| Conversation folder | 16 GB |
+| Chats in RAM | 2 |
+| Temperature, top p, min p | 1.0, 1.0, 0 |
+| Top k, frequency penalty, presence penalty | off, 0, 0 |
+| Repetition penalty, seed | 1, auto |
+| Reasoning effort | max (100) |
+| Thinking budget | 32,768 tokens |
+| Output tokens | 131,072 |
+| Arena pin | on |
+| Unload when idle | off |
+
 ## Settings worth setting
 
 The menu writes the launch JSON, including every copy of the argument list. `auto` removes that flag and leaves the engine default. A running server keeps the flags it was started with. The next start picks up a change.
