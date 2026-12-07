@@ -48,7 +48,7 @@ AtomicChat's edit replaces three dense tensors and leaves the 384 routed experts
 
 The server listens on `0.0.0.0:8081`. From this PC the base URL is `http://127.0.0.1:8081/v1`. Chat completions are `http://127.0.0.1:8081/v1/chat/completions`. The key is the `api_key` already in your launch JSON. It is not published here.
 
-A client that sends its own temperature or reasoning effort overrides the menu. This pack's template accepts `low` (50), `high` (75), and `max` (100), or a whole number from 1 to 100. This copy's saved default is `max`. The menu still lists `medium`, and Strata's test template maps that word to 62, but the chat template in this IQ2_XS pack does not. Sending `medium` makes that template reject the request.
+A client that sends its own temperature or reasoning effort overrides the menu. This pack's template accepts `low` (50), `high` (75), and `max` (100), or a whole number from 1 to 100. This copy's saved default is `max`.
 
 ## VS Code
 
@@ -75,7 +75,6 @@ The Copilot block sets the thinking level. Its path has to match the provider `n
 				"thinking": true,
 				"supportsReasoningEffort": [
 					"low",
-					"medium",
 					"high",
 					"max"
 				],
@@ -95,7 +94,7 @@ The Copilot block sets the thinking level. Its path has to match the provider `n
 ]
 ```
 
-`thinkingLevel` is `max`. The picker still lists `medium` because VS Code will offer it, but this pack's template rejects that word. Choose `low`, `high`, or `max`.
+`thinkingLevel` is `max`. This pack reads `low`, `high`, and `max`.
 
 The URL includes `/chat/completions`. That is what VS Code wants. Cursor does not.
 
@@ -134,7 +133,11 @@ The first screen lists the model and the split it will use: RAM, SSD, and VRAM l
 
 While the model is up, the window tails the engine log and prints a line every 5 seconds: state, tokens per second, GPU use, GPU memory, and free RAM.
 
-Q on the stats screen asks the server to unload. The server writes the conversation slots, stays loaded for 20 seconds after that save starts, then exits. The launcher waits until the log shows the write. It then closes the server and clears the Windows standby list, which needs an administrator prompt. If the slots are not written, the model is left loaded. Stop on the main menu does not save.
+Q on the stats screen asks the server to unload. The server writes the conversation slots, stays loaded for 20 seconds after that save starts, then exits. The launcher waits until the log shows the write. It then closes the server and runs `clear-standby.ps1`, which needs an administrator prompt. If the slots are not written, the model is left loaded and the standby list is left alone. Stop on the main menu does not save and does not clear standby.
+
+## Clear standby
+
+`clear-standby.bat` and `clear-standby.ps1` are a separate tool. They sit next to `Strata.bat`. Double-click the bat. It runs the script beside it, asks Windows for administrator approval, and clears the standby list: RAM Windows is holding as cache. It does not start Strata, unload the model, or delete chats. Cancelling the prompt leaves the standby list as it is. Press Enter to close the window.
 
 Saved chats are `slot-*.bin` files in `%LOCALAPPDATA%\Strata\launch\ds4-slots`. A chat still inside the running server does not appear there until a save.
 
@@ -178,7 +181,7 @@ For a local DeepSeek V4.1 Flash box, these are the ones that change fit and spee
 - **Vision.** On, off, kept on the GPU, or loaded only when an image arrives.
 - **DSpark.** The 8 GB Q8 drafter, `dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf`. On this model the engine leaves it unloaded: the routed experts are far larger than the GPU, and the extra checks do not pay. The saved launch has no `--dspark` flag. Confidence stays at 0.65 for when it is turned on.
 - **Conversation folder and chats in RAM.** How much disk the saved chats may use.
-- **Reasoning effort, thinking budget, output cap.** Used when the request does not set them. Names this pack renders are `low` (50), `high` (75), and `max` (100). `medium` is not one of them.
+- **Reasoning effort, thinking budget, output cap.** Used when the request does not set them. Names this pack reads are `low` (50), `high` (75), and `max` (100).
 - **Idle unload.** Minutes with no request before the model unloads, or off.
 - **Sampling.** Temperature, top p, min p, top k, penalties, seed, stop text.
 
