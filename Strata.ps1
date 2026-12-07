@@ -28,6 +28,33 @@ function Get-GpuMib {
     return $script:GpuMib
 }
 
+function Resolve-PackFile($packDir, $modelDir, $rel) {
+    # The pack names each weight. The four shards and the Engram sit in the model folder.
+    # The drafter and the picture file sit in the shared folder next to it. A path that still
+    # points at the folder the files were first downloaded into is used when that file is there.
+    $name = [IO.Path]::GetFileName(($rel -replace '/', '\'))
+    $candidates = New-Object System.Collections.Generic.List[string]
+    if ([IO.Path]::IsPathRooted($rel)) { $candidates.Add($rel) }
+    else { $candidates.Add([IO.Path]::GetFullPath((Join-Path $modelDir ($rel -replace '/', '\')))) }
+    $packs = Split-Path -Parent $packDir
+    if ((Split-Path -Leaf $packs) -eq 'packs') {
+        $models = Join-Path (Split-Path -Parent $packs) 'models'
+        $tag = Split-Path -Leaf $packDir
+        if (Test-Path -LiteralPath $models) {
+            foreach ($dir in [IO.Directory]::GetDirectories($models)) {
+                $leaf = Split-Path -Leaf $dir
+                if ($leaf.Equals($tag, [StringComparison]::OrdinalIgnoreCase) -or $leaf.EndsWith('-shared', [StringComparison]::OrdinalIgnoreCase)) {
+                    $candidates.Add((Join-Path $dir $name))
+                }
+            }
+        }
+    }
+    foreach ($path in $candidates) {
+        if ($path -and (Test-Path -LiteralPath $path)) { return $path }
+    }
+    return $null
+}
+
 function Get-Allocation($settings) {
     $ram = [int64]0
     $ssd = [int64]0
@@ -49,9 +76,8 @@ function Get-Allocation($settings) {
                 $parts = $line.Split(' ', 3)
                 if ($parts.Length -lt 3) { continue }
                 $rel = $parts[2].Trim()
-                if ([IO.Path]::IsPathRooted($rel)) { $full = $rel }
-                else { $full = [IO.Path]::GetFullPath((Join-Path $modelDir ($rel -replace '/', '\'))) }
-                if (-not (Test-Path -LiteralPath $full)) { continue }
+                $full = Resolve-PackFile $packDir $modelDir $rel
+                if (-not $full) { continue }
                 $bytes = (Get-Item -LiteralPath $full).Length
                 $name = [IO.Path]::GetFileName($full)
                 if ($name -match 'Engram|dspark') { $ssd += $bytes }
@@ -668,9 +694,12 @@ function Stop-SavedModel($model, [string]$key, $follows) {
     Write-Host ''
     if (-not (Test-EngineRunning)) {
         Write-Host 'The model is not loaded. There is nothing to save.'
-        return $false
+        Write-Host 'Closing the server.'
+        Stop-RunningModel
+        Clear-StandbyCache
+        return $true
     }
-    Write-Host 'Saving every conversation. The model stays loaded for 20 seconds after the save starts.'
+    Write-Host 'Saving every conversation. The model stays loaded for 5 seconds after the save starts.'
     $request = Start-UnloadRequest $key
     $wrote = $false
     $deadline = [datetime]::UtcNow.AddSeconds(3600)
@@ -689,16 +718,22 @@ function Stop-SavedModel($model, [string]$key, $follows) {
             if ($result) { Write-Host $result }
             if ($result -match 'status=not loaded') {
                 Write-Host 'The model is not loaded. There is nothing to save.'
-                return $false
+                Write-Host 'Closing the server.'
+                Stop-RunningModel
+                Clear-StandbyCache
+                return $true
             }
         }
         if (-not $wrote) {
             if (Test-EngineRunning) {
                 Write-Host 'The slot files were not written. The model is still loaded.'
-            } else {
-                Write-Host 'The engine exited before it wrote the slot files.'
+                return $false
             }
-            return $false
+            Write-Host 'The engine exited before it wrote the slot files. There is nothing to save.'
+            Write-Host 'Closing the server.'
+            Stop-RunningModel
+            Clear-StandbyCache
+            return $true
         }
         if (Test-EngineRunning) {
             Write-Host 'The save finished and the engine is still running, so it was left loaded.'
@@ -808,7 +843,7 @@ function Show-Stats($model, $settings, $proc) {
     )
     Write-Host 'Starting. The engine log prints here while it runs.'
     Write-Host $engineLog
-    Write-Host 'Q starts the save, waits 20 seconds while the model stays loaded, then unloads.'
+    Write-Host 'Q starts the save, waits 5 seconds while the model stays loaded, then unloads.'
     Write-Host ''
     $next = [datetime]::MinValue
     while ($true) {
@@ -984,7 +1019,8 @@ function Edit-Model($model) {
         switch ($choice) {
             '1' {
                 $settings.Reserve = Choose-Value -Title 'VRAM reserve' -Current $settings.Reserve -Extra number -About 'Graphics memory kept free for the prompt buffers and the desktop. auto is the engine value, 600 MiB. A larger reserve leaves more experts on the GPU. A small one builds a 16384-token prompt chunk and keeps fewer experts on the GPU.' -Options @(
-                    @{ Value = '2400'; Label = '2400 MiB'; Note = 'The default. Prompt chunks stay at 4096.' },
+                    @{ Value = '1800'; Label = '1800 MiB'; Note = 'The default. Prompt chunks stay at 4096.' },
+                    @{ Value = '2400'; Label = '2400 MiB' },
                     @{ Value = '1625'; Label = '1625 MiB'; Note = 'The reserve on the earlier benchmark.' },
                     @{ Value = '600'; Label = '600 MiB'; Note = 'Same free memory as auto, written as a number.' },
                     @{ Value = 'auto'; Label = 'auto'; Note = '600 MiB. The engine decides.' }
@@ -992,8 +1028,8 @@ function Edit-Model($model) {
             }
             '2' {
                 $settings.Threads = Choose-Value -Title 'CPU threads' -Current $settings.Threads -Extra number -NumberMin 1 -About 'Threads that compute the experts the GPU does not hold. This changes speed. The weights and the answers stay the same. This CPU has 20 performance cores. 32 counts the extra logical processors.' -Options @(
-                    @{ Value = '22'; Label = '22'; Note = 'The default.' },
-                    @{ Value = '20'; Label = '20'; Note = 'All performance cores.' },
+                    @{ Value = '20'; Label = '20'; Note = 'The default. All performance cores.' },
+                    @{ Value = '22'; Label = '22'; Note = 'Two more than the performance cores.' },
                     @{ Value = '18'; Label = '18'; Note = 'Leaves two performance cores for Windows.' }
                 )
             }
@@ -1086,7 +1122,7 @@ function Edit-Model($model) {
             }
             '15' {
                 $settings.PrefillChunk = Choose-Value -Title 'Prompt chunk' -Current $settings.PrefillChunk -Extra number -NumberMin 1 -About 'How many prompt tokens the GPU reads in one pass. 4096 is the default. The context window stays 1048576 either way.' -Options @(
-                    @{ Value = '4096'; Label = '4096'; Note = 'The default. The 2400 MiB reserve keeps this chunk.' },
+                    @{ Value = '4096'; Label = '4096'; Note = 'The default. The 1800 MiB reserve keeps this chunk.' },
                     @{ Value = '16384'; Label = '16384'; Note = 'Reads long prompts faster. Takes the VRAM that would hold extra experts, so replies are a little slower.' },
                     @{ Value = 'auto'; Label = 'auto'; Note = 'The reserve decides. 1625 MiB stays at 4096. 600 MiB moves to 16384.' }
                 )

@@ -35,14 +35,77 @@ hf download AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF --includ
 hf download ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF --include "*Engram*" "*dspark*" --local-dir ds-unc-xs
 ```
 
-IQ2_XS is the 2.25 bpw set. IQ2_XXS is 2.00 bpw and about 138 GB of backbone. IQ1_M is 1.75 bpw and about 121 GB. All three share the one Engram file. This launcher's menu row is the uncensored IQ2_XS pack.
+IQ2_XS is the 2.25 bpw set. IQ2_XXS is 2.00 bpw and about 138 GB of backbone. IQ1_M is 1.75 bpw and about 121 GB. All three share the one Engram file. This launcher's menu row is the uncensored IQ2_XS pack. That row is option 1. Option 2 is the desktop app, and it is not recommended.
+
+## Option 1. Terminal (recommended)
+
+`Strata.bat` is the way to run this pack. It writes `%LOCALAPPDATA%\Strata\launch\ist-das-2-25bpw-256k.json` and starts `python -m serve.server` from `%LOCALAPPDATA%\Strata\terminal\current`. The server listens on `0.0.0.0:8081`. The model id is `deepseek-v4.1-flash`. Saved chats are `slot-*.bin` in `launch\ds4-slots`.
+
+```text
+%LOCALAPPDATA%\Strata\terminal\current\          junction to terminal\0.1.59
+  strata.py
+  serve\
+  python\
+  engine-dsv41\
+%LOCALAPPDATA%\Strata\launch\
+  ist-das-2-25bpw-256k.json
+  ds4-slots\
+  ds-pictures\
+<data>\
+  ds-unc-xs\
+    DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00004.gguf
+    DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00002-of-00004.gguf
+    DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00003-of-00004.gguf
+    DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00004-of-00004.gguf
+    DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf
+```
+
+The launch file's `--pack` path is the prepared pack. A folder of the same weight files from an earlier download still works when that path names it. The menu does not read the GUI settings file.
+
+## Option 2. Desktop GUI (not recommended)
+
+Use the desktop app only if you want the Strata window. The terminal in option 1 is the supported launch. The app that still starts DeepSeek is Strata 0.2.13. The current public installer is 0.2.28, and 0.2.14 and newer do not start this model. Install 0.2.13 and do not press Update Strata.
+
+[Strata-0.2.13-windows-x64-setup.exe](https://github.com/Niko1221/Strata/releases/download/v0.2.13/Strata-0.2.13-windows-x64-setup.exe) is 113,296,921 bytes. Strata is MIT.
+
+`gui/strata-deepseek-v4.1-flash-ist-das-2.25bpw.json` is this option: the same engine settings as option 1, plus the download links for the installer, the four uncensored shards, the Engram file, the drafter, and the picture file. The app ignores the `downloads`, `id`, `label`, `note`, and `client` keys. Fill in `exe`, `--pack`, `tokenizer`, `cwd`, `log`, and `lib_dirs` for the PC, then save it as `%LOCALAPPDATA%\Strata\install\strata-deepseek-v4.1-flash-ist-das-2.25bpw.json`. Preparing the model in the app does not change the option 1 launch file.
+
+The name the GUI server lists is `deepseek-v4.1-flash-ist-das-2.25bpw`. `deepseek41-ist-das-2.25bpw` is an alias of that same load. The desktop app answers on `http://127.0.0.1:47832/v1`. Another PC on the LAN uses this PC's LAN address and port 47832.
+
+Stock 0.2.13 accepts reasoning effort `none`, `low`, `medium`, or `high`. This option uses `100`, which this pack's template reads as the top level. If the settings screen rejects `100`, set that one value to `high`.
+
+```text
+%LOCALAPPDATA%\Programs\Strata\
+  strata-desktop.exe
+%LOCALAPPDATA%\Strata\install\
+  strata-deepseek-v4.1-flash-ist-das-2.25bpw.json
+  engine-dsv41\0.1.59-windows-x86_64-cuda-cuda13\strata-dsv41.exe
+  ds4-slots\
+  ds-pictures\
+<data>\
+  strata-atomic-xs\
+    models\deepseek-v4.1-flash-IST-DAS-2.25bpw\     junction to the weight folder
+    models\deepseek-v4.1-flash-shared\
+      DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf
+      dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf
+      mmproj-BF16.gguf
+    packs\deepseek-v4.1-flash-ist-das-2.25bpw\
+      pack-source.json
+      tokenizer\
+      ds4.txt
+      engram.bin
+      expert-profile.bin
+      tensors.txt
+```
+
+The four shards stay in the weight folder the junction points at. The drafter and the picture file are the shared folder. `pack-source.json` names the weight folder. The GUI listens on `0.0.0.0:47832` and on `127.0.0.1:47831`. The engine itself stays on `127.0.0.1`.
 
 AtomicChat's edit replaces three dense tensors and leaves the 384 routed experts as ISTA shipped them. Their card has the measured refusal and MMLU numbers.
 
 ## How to start it
 
 1. Install Strata and let it download the DeepSeek engine for your GPU.
-2. Put the four IQ2_XS shards and the Engram file where the launch JSON's `--pack` path can see them.
+2. Put the four IQ2_XS shards and the Engram file where option 1 can see them. See "Option 1. Terminal".
 3. Double-click `Strata.bat`.
 4. Choose `1` for 2.25 bpw, then `S` to start.
 
@@ -133,7 +196,7 @@ The first screen lists the model and the split it will use: RAM, SSD, and VRAM l
 
 While the model is up, the window tails the engine log and prints a line every 5 seconds: state, tokens per second, GPU use, GPU memory, and free RAM.
 
-Q on the stats screen asks the server to unload. The server writes the conversation slots, stays loaded for 20 seconds after that save starts, then exits. The launcher waits until the log shows the write. It then closes the server and runs `clear-standby.ps1`, which needs an administrator prompt. If the slots are not written, the model is left loaded and the standby list is left alone. Stop on the main menu does not save and does not clear standby.
+Q on the stats screen asks the server to unload. The server writes the conversation slots, stays loaded for 5 seconds after that save starts, then exits. The launcher waits until the log shows the write. It then closes the server and runs `clear-standby.ps1`, which needs an administrator prompt. If there is nothing to save, because the model is not loaded or no chat was written, Q still closes the server. If a save was started and the slot files were not written while the engine is still running, the model is left loaded. Stop on the main menu does not save and does not clear standby.
 
 ## Clear standby
 
@@ -143,12 +206,12 @@ Saved chats are `slot-*.bin` files in `%LOCALAPPDATA%\Strata\launch\ds4-slots`. 
 
 ## Option 1 defaults
 
-These are the settings option 1 starts with. In the menu each one is the first choice and is marked **The default**. A request that sends its own sampling or effort still overrides that request.
+These are the settings option 1 starts with. In the menu each one is the first choice and is marked **The default**. A request that sends its own sampling or effort still overrides that request. Option 2, the desktop GUI, is not recommended. It uses these same engine numbers when its settings file is the one in `gui/`.
 
 | Setting | Default |
 | --- | --- |
-| VRAM reserve | 2400 MiB |
-| CPU threads | 22 |
+| VRAM reserve | 1800 MiB |
+| CPU threads | 20 |
 | Experts per word | 5 |
 | Context | 1,048,576 tokens |
 | Experts in RAM | auto |

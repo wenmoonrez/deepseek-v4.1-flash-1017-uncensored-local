@@ -1,0 +1,125 @@
+{
+  "id": "deepseek-v4.1-flash-ist-das-2.25bpw",
+  "label": "DeepSeek-V4.1-Flash IST-DAS-2.25bpw",
+  "note": "Strata GUI 0.2.13 run config. The app reads the keys below the downloads block. It ignores \"downloads\". Copy the rest into %LOCALAPPDATA%\\Strata\\install\\strata-deepseek-v4.1-flash-ist-das-2.25bpw.json after the paths on this PC are filled in. Do not put an API key in this file.",
+  "downloads": {
+    "installer": {
+      "file": "Strata-0.2.13-windows-x64-setup.exe",
+      "bytes": 113296921,
+      "url": "https://github.com/wenmoonrez/deepseek-v4.1-flash-1017-uncensored-local/releases/download/strata-0.2.13/Strata-0.2.13-windows-x64-setup.exe",
+      "upstream": "https://github.com/Niko1221/Strata/releases/download/v0.2.13/Strata-0.2.13-windows-x64-setup.exe",
+      "why": "0.2.13 is the last Strata app that starts DeepSeek. 0.2.14 and newer do not. Do not take the current public installer."
+    },
+    "backbone": {
+      "repo": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF",
+      "files": [
+        {
+          "file": "DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00004.gguf",
+          "bytes": 39535776992,
+          "url": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF/resolve/main/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00004.gguf"
+        },
+        {
+          "file": "DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00002-of-00004.gguf",
+          "bytes": 39494617536,
+          "url": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF/resolve/main/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00002-of-00004.gguf"
+        },
+        {
+          "file": "DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00003-of-00004.gguf",
+          "bytes": 39423838496,
+          "url": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF/resolve/main/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00003-of-00004.gguf"
+        },
+        {
+          "file": "DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00004-of-00004.gguf",
+          "bytes": 36771591232,
+          "url": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF/resolve/main/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00004-of-00004.gguf"
+        }
+      ]
+    },
+    "shared": {
+      "repo": "https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF",
+      "files": [
+        {
+          "file": "DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf",
+          "bytes": 110595290816,
+          "url": "https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/resolve/main/DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf"
+        },
+        {
+          "file": "dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf",
+          "bytes": 7976914240,
+          "url": "https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF",
+          "note": "The pack ships this drafter. The ISTA repo listing does not currently include a file by this name."
+        },
+        {
+          "file": "mmproj-DeepSeek-V4.1-Flash-1017-BF16.gguf",
+          "bytes": 972208096,
+          "url": "https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/resolve/main/mmproj-DeepSeek-V4.1-Flash-1017-BF16.gguf",
+          "note": "The GUI shared folder on this PC names the same file mmproj-BF16.gguf."
+        }
+      ]
+    }
+  },
+  "exe": "%LOCALAPPDATA%\\Strata\\install\\engine-dsv41\\0.1.59-windows-x86_64-cuda-cuda13\\strata-dsv41.exe",
+  "args": [
+    "--pack",
+    "<data>\\strata-atomic-xs\\packs\\deepseek-v4.1-flash-ist-das-2.25bpw",
+    "--max-context",
+    "1048576",
+    "--eos",
+    "1",
+    "--vision",
+    "on",
+    "--vision-lazy",
+    "--dspark",
+    "auto",
+    "--dspark-conf",
+    "0.65",
+    "--cpu-threads",
+    "20",
+    "--experts",
+    "5",
+    "--mmap-experts",
+    "auto",
+    "--no-expert-cache",
+    "--reserve-mib",
+    "1800",
+    "--prefill-chunk",
+    "4096",
+    "--threads",
+    "off"
+  ],
+  "model_name": "deepseek-v4.1-flash",
+  "aliases": [
+    "deepseek-v4.1-flash-ist-das-2.25bpw",
+    "deepseek41-ist-das-2.25bpw"
+  ],
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "min_p": 0.0,
+    "frequency_penalty": 0.0,
+    "presence_penalty": 0.0,
+    "repetition_penalty": 1.0
+  },
+  "reasoning_effort": 100,
+  "reasoning_budget_tokens": 32768,
+  "max_tokens": 131072,
+  "idle_unload_s": 0,
+  "ds_experts": "5",
+  "arch": "deepseek41",
+  "port": 8080,
+  "gpu": 0,
+  "gpus_asked": true,
+  "env": {
+    "STRATA_DS4_SLOT_GB": "16",
+    "STRATA_DS4_SLOT_CAP": "2",
+    "DS4_COPY_PIN": "1"
+  },
+  "fit_max_tokens": true,
+  "ui_vision_enabled": true,
+  "ui_vision_device": "yes",
+  "ui_context_chosen": true,
+  "client": {
+    "base_url": "http://127.0.0.1:47832/v1",
+    "model": "deepseek-v4.1-flash-ist-das-2.25bpw"
+  }
+}
