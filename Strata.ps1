@@ -1121,8 +1121,11 @@ function Edit-Model($model) {
                 )
             }
             '15' {
-                $settings.PrefillChunk = Choose-Value -Title 'Prompt chunk' -Current $settings.PrefillChunk -Extra number -NumberMin 1 -About 'How many prompt tokens the GPU reads in one pass. 4096 is the default. The context window stays 1048576 either way.' -Options @(
+                $settings.PrefillChunk = Choose-Value -Title 'Prompt chunk' -Current $settings.PrefillChunk -Extra number -NumberMin 1 -About 'How many prompt tokens the GPU reads in one pass. 4096 is the default. The context window stays 1048576 either way. The engine was checked at 1024, 2048, 4096, 8192, and 16384, with no quality change. N types any whole number. 32768 is the size a unified-memory PC with a 96 GB pool uses. On this 16 GB card that chunk takes the VRAM the experts would use.' -Options @(
+                    @{ Value = '1024'; Label = '1024'; Note = 'The size the discrete-card rule was calibrated on. Uses the least prompt VRAM.' },
+                    @{ Value = '2048'; Label = '2048' },
                     @{ Value = '4096'; Label = '4096'; Note = 'The default. The 1800 MiB reserve keeps this chunk.' },
+                    @{ Value = '8192'; Label = '8192'; Note = 'Between the default and 16384. Uses more of the expert VRAM than 4096.' },
                     @{ Value = '16384'; Label = '16384'; Note = 'Reads long prompts faster. Takes the VRAM that would hold extra experts, so replies are a little slower.' },
                     @{ Value = 'auto'; Label = 'auto'; Note = 'The reserve decides. 1625 MiB stays at 4096. 600 MiB moves to 16384.' }
                 )
@@ -1174,9 +1177,9 @@ function Edit-Model($model) {
                     @{ Value = '16'; Label = '16 GB'; Note = 'The default.' },
                     @{ Value = '32'; Label = '32 GB' }
                 ) }
-            '25' { $settings.CacheRam = Choose-Value -Title 'Chats in RAM' -Current $settings.CacheRam -Extra number -NumberMin 1 -About 'How many saved conversations stay in RAM. The rest stay in the disk folder. This does not move the live context window. That window stays on the GPU. Four long chats are a few GB.' -Options @(
+            '25' { $settings.CacheRam = Choose-Value -Title 'Chats in RAM' -Current $settings.CacheRam -Extra number -NumberMin 1 -About 'How many saved conversations stay in RAM. The rest stay in the disk folder. This does not move the live context window. That window stays on the GPU. Four long chats are a few GB. 1 keeps a single saved chat in RAM.' -Options @(
+                    @{ Value = '1'; Label = '1'; Note = 'One saved chat stays in RAM.' },
                     @{ Value = '2'; Label = '2'; Note = 'The default.' },
-                    @{ Value = '1'; Label = '1' },
                     @{ Value = '3'; Label = '3' },
                     @{ Value = '4'; Label = '4'; Note = 'The engine number when this setting is missing.' },
                     @{ Value = '8'; Label = '8' },
