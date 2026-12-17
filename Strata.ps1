@@ -1127,6 +1127,8 @@ function Edit-Model($model) {
                     @{ Value = '4096'; Label = '4096'; Note = 'The default. The 1800 MiB reserve keeps this chunk.' },
                     @{ Value = '8192'; Label = '8192'; Note = 'Between the default and 16384. Uses more of the expert VRAM than 4096.' },
                     @{ Value = '12288'; Label = '12288'; Note = 'Halfway between 8192 and 16384.' },
+                    @{ Value = '13312'; Label = '13312'; Note = 'Halfway between 12288 and 14336.' },
+                    @{ Value = '14336'; Label = '14336'; Note = 'Halfway between 12288 and 16384.' },
                     @{ Value = '16384'; Label = '16384'; Note = 'Reads long prompts faster. Takes the VRAM that would hold extra experts, so replies are a little slower.' },
                     @{ Value = 'auto'; Label = 'auto'; Note = 'The reserve decides. 1625 MiB stays at 4096. 600 MiB moves to 16384.' }
                 )
