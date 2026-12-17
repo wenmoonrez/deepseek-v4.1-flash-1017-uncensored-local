@@ -11,8 +11,8 @@ $SlotDir = Join-Path $env:LOCALAPPDATA 'Strata\launch\ds4-slots'
 
 $Models = @(
     @{
-        Name = '2.25 bpw'
-        About = 'DeepSeek V4.1 Flash 1017 Uncensored'
+        Name = 'Q2_K-Fast'
+        About = 'DeepSeek V4.1 Flash 1214 Uncensored'
         Config = Join-Path $env:LOCALAPPDATA 'Strata\launch\ist-das-2-25bpw-256k.json'
     }
 )
@@ -1054,7 +1054,7 @@ function Edit-Model($model) {
                 )
             }
             '5' {
-                $settings.InRam = Choose-Value -Title 'Experts in RAM' -Current $settings.InRam -About 'Where the experts that do not fit on the GPU live. On this PC they fit, so yes and auto both copy about 145 GB into RAM. Yes breaks saving conversations. Leave this on auto.' -Options @(
+                $settings.InRam = Choose-Value -Title 'Experts in RAM' -Current $settings.InRam -About 'Where the experts that do not fit on the GPU live. On this PC they fit, so yes and auto both copy about 180 GB into RAM. Yes breaks saving conversations. Leave this on auto.' -Options @(
                     @{ Value = 'auto'; Label = 'auto'; Note = 'The default. Copy all of them when they fit beside about 9 GB. Otherwise read them from the SSD, with no partial copy.' },
                     @{ Value = 'yes'; Label = 'yes'; Note = 'Breaks saving. Copy into RAM. If they do not all fit, the most-used stay in RAM and the rest are read from the SSD.' },
                     @{ Value = 'no'; Label = 'no'; Note = 'Read them from the SSD. Nothing is copied up front.' }
@@ -1141,14 +1141,14 @@ function Edit-Model($model) {
                     @{ Value = '1'; Label = '1' },
                     @{ Value = '2'; Label = '2' }
                 ) }
-            '18' { $settings.VramExperts = Choose-Value -Title 'VRAM experts' -Current $settings.VramExperts -Extra number -About 'How many routed experts to keep on the GPU. There are 15360. auto lets the engine fill whatever room is left after the weights, the prompt chunk, and the reserve. The last auto start kept 507.' -Options @(
+            '18' { $settings.VramExperts = Choose-Value -Title 'VRAM experts' -Current $settings.VramExperts -Extra number -About 'How many routed experts to keep on the GPU. There are 15360. auto lets the engine fill whatever room is left after the weights, the prompt chunk, and the reserve. The last auto start kept 520.' -Options @(
                     @{ Value = 'auto'; Label = 'auto'; Note = 'The default. The engine chooses from the free VRAM.' },
-                    @{ Value = '507'; Label = '507'; Note = 'What an earlier auto start kept.' }
+                    @{ Value = '520'; Label = '520'; Note = 'What the last auto start kept.' }
                 ) }
-            '19' { $settings.SsdCache = Choose-Value -Title 'SSD cache' -Current $settings.SsdCache -Extra number -About 'RAM kept for the hottest experts when they do not all fit, so they are not read from the SSD again. auto sizes it from free RAM. This PC has 256 GB, and the experts already use about 145 GB, so a 300 GB store is larger than the free RAM.' -Options @(
+            '19' { $settings.SsdCache = Choose-Value -Title 'SSD cache' -Current $settings.SsdCache -Extra number -About 'RAM kept for the hottest experts when they do not all fit, so they are not read from the SSD again. auto sizes it from free RAM. This PC has 256 GB, and the experts already use about 180 GB, so a 300 GB store is larger than the free RAM.' -Options @(
                     @{ Value = 'auto'; Label = 'auto'; Note = 'The default. The engine sizes the store from free RAM.' },
                     @{ Value = '64'; Label = '64 GB' },
-                    @{ Value = '145'; Label = '145 GB'; Note = 'About the size of the experts already copied into RAM.' }
+                    @{ Value = '180'; Label = '180 GB'; Note = 'About the size of the experts already copied into RAM.' }
                 ) }
             '20' {
                 $settings.SsdPolicy = Choose-Value -Title 'SSD policy' -Current $settings.SsdPolicy -About 'Which experts the RAM store drops when it is full. auto leaves the engine policy. This only matters when the SSD cache is in use.' -Options @(
@@ -1328,7 +1328,8 @@ function Read-SlotInfo([string]$binPath) {
             $stream.Close()
         }
         $text = [Text.Encoding]::ASCII.GetString($buf, 0, $n)
-        if ($text -match 'IQ2_XXS') { $model = '2.00 bpw' }
+        if ($text -match 'Q2_K-Fast') { $model = 'Q2_K-Fast' }
+        elseif ($text -match 'IQ2_XXS') { $model = '2.00 bpw' }
         elseif ($text -match 'IQ2_XS') { $model = '2.25 bpw' }
         elseif ($text -match 'of-00006') { $model = 'Coder' }
         else { $model = 'other' }

@@ -1,16 +1,16 @@
-# Run DeepSeek V4.1 Flash 1017 uncensored locally on Windows
+# Run DeepSeek V4.1 Flash 1214 uncensored locally on Windows
 
-DeepSeek V4.1 Flash 1017 uncensored runs locally on one NVIDIA GPU through [Strata](https://strata.atomgit.com/DEEPSEEK41.html). This repo is a Windows launcher for that server: `Strata.bat` opens a menu, writes the launch file, starts the model on port 8081, and saves chats when you quit. The weights are not included. Download the IQ2_XS GGUF from Hugging Face and point the menu at it.
+DeepSeek V4.1 Flash 1214 uncensored runs locally on one NVIDIA GPU through [Strata](https://strata.atomgit.com/DEEPSEEK41.html). This repo is a Windows launcher for that server: `Strata.bat` opens a menu, writes the launch file, starts the model on port 8081, and saves chats when you quit. The weights are not included. Download the Q2_K-Fast GGUF from Hugging Face and point the menu at it.
 
-The build used here is the 2.25 bpw IQ2_XS quant, GSQ-RCO, with refusals edited out of the dense layers. The routed experts are the original ISTA-DASLab quant. The local API is OpenAI-compatible at `http://127.0.0.1:8081/v1/chat/completions` and the model id is `deepseek-v4.1-flash`.
+The build used here is the Q2_K-Fast quant, GSQ-RCO. The Engram table is IQ4_NL and is the third shard of that set. The local API is OpenAI-compatible at `http://127.0.0.1:8081/v1/chat/completions` and the model id is `deepseek-v4.1-flash`.
 
 ## What you need
 
 | | |
 | --- | --- |
 | GPU | One NVIDIA card. Strata's published floor for this model is 12 GB. The launcher was written on a 16 GB RTX 5070 Ti |
-| RAM | Enough to hold the experts if you want them in memory. IQ2_XS is about 145 GB of experts once they are copied in. This PC has 256 GB, so the menu's `auto` setting copies them. With less RAM, `auto` leaves them on the SSD |
-| Disk | About 266 GB on an NVMe: 155 GB for the IQ2_XS backbone and 111 GB for the Engram table. The DSpark drafter is another 8 GB and is not loaded by this launch. A hard drive or a USB disk makes every token wait on the Engram lookup |
+| RAM | Enough to hold the experts if you want them in memory. Q2_K-Fast copies about 180 GB of experts. This PC has 256 GB, so the menu's `auto` setting copies them. With less RAM, `auto` leaves them on the SSD |
+| Disk | About 304 GB on an NVMe for the seven Q2_K-Fast shards. The Engram table is inside that set, about 111 GB. The picture file is another 0.9 GB. The DSpark drafter is another 8.5 GB and is not in this launch. A hard drive or a USB disk makes every token wait on the Engram lookup |
 | OS | Windows. Strata's DeepSeek engine is installed first. The launcher starts `python -m serve.server` from `%LOCALAPPDATA%\Strata\terminal\current` |
 | Runtime | Strata's `strata-dsv41` engine. This menu does not start llama.cpp |
 
@@ -22,20 +22,19 @@ Download these two pieces. Do not look for them in this repo.
 
 | File | Size | What it is |
 | --- | --- | --- |
-| `DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00004.gguf` through `00004` | 155 GB | Uncensored IQ2_XS backbone, four shards |
-| `DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf` | 111 GB | Shared Engram table. Same file for every quant. Stays on the NVMe |
-| `dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf` | 8 GB | DSpark drafter. Ships with the pack. This launch does not pass `--dspark`, so the engine leaves it unloaded |
+| `DeepSeek-V4.1-Flash-1214-GSQ-RCO-Q2_K-Fast-00001-of-00007.gguf` through `00007` | 304 GB | Uncensored Q2_K-Fast set, seven shards. Shard 3 is the IQ4_NL Engram table |
+| `mmproj-DeepSeek-V4.1-Flash-1214-BF16.gguf` | 0.9 GB | Picture file. Put it in the parent of the shard folder |
+| `DeepSeek-V4.1-Flash-1214-DSpark.gguf` | 8.5 GB | DSpark drafter. Not in this launch. The engine leaves it unloaded |
 
-- Backbone: [AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF)
-- Engram, and the stock quants if you want them: [ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF)
+- Weights and the picture file: [AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF)
 - How Strata places the model: [DeepSeek-V4.1-Flash](https://strata.atomgit.com/DEEPSEEK41.html)
 
 ```bash
-hf download AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF --include "*IQ2_XS*" --local-dir ds-unc-xs
-hf download ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF --include "*Engram*" "*dspark*" --local-dir ds-unc-xs
+hf download AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF --include "DeepSeek-V4.1-Flash-1214-GSQ-RCO-Q2_K-Fast-*-of-00007.gguf" --local-dir ds-1214-q2k-fast
+hf download AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF --include "mmproj-DeepSeek-V4.1-Flash-1214-BF16.gguf" --local-dir .
 ```
 
-IQ2_XS is the 2.25 bpw set. IQ2_XXS is 2.00 bpw and about 138 GB of backbone. IQ1_M is 1.75 bpw and about 121 GB. All three share the one Engram file. This launcher's menu row is the uncensored IQ2_XS pack. That row is option 1. Option 2 is the desktop app, and it is not recommended.
+This launcher's menu row is the uncensored Q2_K-Fast pack. That row is option 1. Option 2 is the desktop app, and it is not recommended.
 
 ## Option 1. Terminal (recommended)
 
@@ -52,13 +51,19 @@ IQ2_XS is the 2.25 bpw set. IQ2_XXS is 2.00 bpw and about 138 GB of backbone. IQ
   ds4-slots\
   ds-pictures\
 <data>\
-  ds-unc-xs\
-    DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00004.gguf
-    DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00002-of-00004.gguf
-    DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00003-of-00004.gguf
-    DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00004-of-00004.gguf
-    DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf
+  mmproj-DeepSeek-V4.1-Flash-1214-BF16.gguf
+  ds-1214-q2k-fast\
+    DeepSeek-V4.1-Flash-1214-GSQ-RCO-Q2_K-Fast-00001-of-00007.gguf
+    DeepSeek-V4.1-Flash-1214-GSQ-RCO-Q2_K-Fast-00002-of-00007.gguf
+    DeepSeek-V4.1-Flash-1214-GSQ-RCO-Q2_K-Fast-00003-of-00007.gguf
+    DeepSeek-V4.1-Flash-1214-GSQ-RCO-Q2_K-Fast-00004-of-00007.gguf
+    DeepSeek-V4.1-Flash-1214-GSQ-RCO-Q2_K-Fast-00005-of-00007.gguf
+    DeepSeek-V4.1-Flash-1214-GSQ-RCO-Q2_K-Fast-00006-of-00007.gguf
+    DeepSeek-V4.1-Flash-1214-GSQ-RCO-Q2_K-Fast-00007-of-00007.gguf
+    maya-ds4\
 ```
+
+`maya-ds4` is the pack folder the launch file's `--pack` path names. Strata writes that folder name. The server is still `strata-dsv41`.
 
 The launch file's `--pack` path is the prepared pack. A folder of the same weight files from an earlier download still works when that path names it. The menu does not read the GUI settings file.
 
@@ -68,7 +73,7 @@ Use the desktop app only if you want the Strata window. The terminal in option 1
 
 [Strata-0.2.13-windows-x64-setup.exe](https://github.com/Niko1221/Strata/releases/download/v0.2.13/Strata-0.2.13-windows-x64-setup.exe) is 113,296,921 bytes. Strata is MIT.
 
-`gui/strata-deepseek-v4.1-flash-ist-das-2.25bpw.json` is this option: the same engine settings as option 1, plus the download links for the installer, the four uncensored shards, the Engram file, the drafter, and the picture file. The app ignores the `downloads`, `id`, `label`, `note`, and `client` keys. Fill in `exe`, `--pack`, `tokenizer`, `cwd`, `log`, and `lib_dirs` for the PC, then save it as `%LOCALAPPDATA%\Strata\install\strata-deepseek-v4.1-flash-ist-das-2.25bpw.json`. Preparing the model in the app does not change the option 1 launch file.
+`gui/strata-deepseek-v4.1-flash-ist-das-2.25bpw.json` is the old 1017 desktop template. It is not the pack option 1 starts. It has the download links for the installer, the four 1017 shards, the Engram file, the drafter, and the picture file. The app ignores the `downloads`, `id`, `label`, `note`, and `client` keys. Fill in `exe`, `--pack`, `tokenizer`, `cwd`, `log`, and `lib_dirs` for the PC, then save it as `%LOCALAPPDATA%\Strata\install\strata-deepseek-v4.1-flash-ist-das-2.25bpw.json`. Preparing the model in the app does not change the option 1 launch file.
 
 The name the GUI server lists is `deepseek-v4.1-flash-ist-das-2.25bpw`. `deepseek41-ist-das-2.25bpw` is an alias of that same load. The desktop app answers on `http://127.0.0.1:47832/v1`. Another PC on the LAN uses this PC's LAN address and port 47832.
 
@@ -100,14 +105,14 @@ Stock 0.2.13 accepts reasoning effort `none`, `low`, `medium`, or `high`. This o
 
 The four shards stay in the weight folder the junction points at. The drafter and the picture file are the shared folder. `pack-source.json` names the weight folder. The GUI listens on `0.0.0.0:47832` and on `127.0.0.1:47831`. The engine itself stays on `127.0.0.1`.
 
-AtomicChat's edit replaces three dense tensors and leaves the 384 routed experts as ISTA shipped them. Their card has the measured refusal and MMLU numbers.
+The uncensored edit and its measurements are on the [1214 card](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF).
 
 ## How to start it
 
 1. Install Strata and let it download the DeepSeek engine for your GPU.
-2. Put the four IQ2_XS shards and the Engram file where option 1 can see them. See "Option 1. Terminal".
+2. Put the seven Q2_K-Fast shards and the picture file where option 1 can see them. See "Option 1. Terminal".
 3. Double-click `Strata.bat`.
-4. Choose `1` for 2.25 bpw, then `S` to start.
+4. Choose `1` for Q2_K-Fast, then `S` to start.
 
 The server listens on `0.0.0.0:8081`. From this PC the base URL is `http://127.0.0.1:8081/v1`. Chat completions are `http://127.0.0.1:8081/v1/chat/completions`. The key is the `api_key` already in your launch JSON. It is not published here.
 
@@ -242,7 +247,7 @@ For a local DeepSeek V4.1 Flash box, these are the ones that change fit and spee
 - **VRAM reserve.** Free graphics memory for the prompt buffer. A larger reserve keeps more hot experts on the GPU. A small one builds a longer prompt chunk and a slower reply.
 - **CPU threads and experts per word.** This model picks 6 experts per token. The menu can ask for fewer. Threads are the CPU cores that compute the experts the GPU does not hold.
 - **Vision.** On, off, kept on the GPU, or loaded only when an image arrives.
-- **DSpark.** The 8 GB Q8 drafter, `dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf`. On this model the engine leaves it unloaded: the routed experts are far larger than the GPU, and the extra checks do not pay. The saved launch has no `--dspark` flag. Confidence stays at 0.65 for when it is turned on.
+- **DSpark.** The 8.5 GB drafter, `DeepSeek-V4.1-Flash-1214-DSpark.gguf`. This launch does not include that file. The saved launch has no `--dspark` flag, so the engine leaves the drafter unloaded. Confidence stays at 0.65 for when it is turned on.
 - **Conversation folder and chats in RAM.** How much disk the saved chats may use.
 - **Reasoning effort, thinking budget, output cap.** Used when the request does not set them. Names this pack reads are `low` (50), `high` (75), and `max` (100).
 - **Idle unload.** Minutes with no request before the model unloads, or off.
@@ -252,11 +257,11 @@ The rest of the menu is GPU count, tensor parallel, SSD cache, expert cache, are
 
 ## Common questions
 
-**Can I run DeepSeek V4.1 Flash 1017 uncensored on one GPU?**  
+**Can I run DeepSeek V4.1 Flash 1214 uncensored on one GPU?**  
 Yes. The backbone does not have to fit in VRAM. Strata keeps a few hot experts on the GPU, computes the rest on the CPU, and reads the Engram table from the NVMe a few rows per token. One 12 GB NVIDIA card is the published floor.
 
-**How much disk and RAM does the uncensored IQ2_XS pack use?**  
-About 155 GB for the four shards and 111 GB for the Engram file. Copying the experts into RAM takes about 145 GB more of system memory. Engram is not copied into RAM.
+**How much disk and RAM does the uncensored Q2_K-Fast pack use?**  
+About 304 GB for the seven shards. The Engram table is inside that download. Copying the experts into RAM takes about 180 GB of system memory. The picture file is 0.9 GB.
 
 **What is the local API URL?**  
 `http://127.0.0.1:8081/v1/chat/completions`. Model id `deepseek-v4.1-flash`. Send the API key from your launch JSON as a Bearer token.
@@ -265,7 +270,7 @@ About 155 GB for the four shards and 111 GB for the Engram file. Copying the exp
 Q on the stats screen saves, then unloads. Closing with Stop, or starting a second model, does not save the chat that is only in memory.
 
 **Where are the weights?**  
-[AtomicChat's uncensored IQ2_XS GGUF](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF) and [ISTA-DASLab's Engram file](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF). This repo is the launcher.
+[AtomicChat's uncensored Q2_K-Fast GGUF](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF). This repo is the launcher.
 
 ## Reference numbers
 
@@ -274,4 +279,4 @@ Measured on an i9-14900KF, 256 GB DDR5, RTX 5070 Ti. Later launches changed the 
 - 8 Nov 2026, engine 0.1.58, thinking off: IQ2_XS read long prompts at about 900–1,200 tok/s and replied at about 12–17 tok/s.
 - 24 Nov 2026, engine 0.1.59, 1,625 MiB reserve, effort `high`: cold prompt 837 tok/s, reply 21.9 tok/s over 269 requests.
 
-Quality numbers for the quant and the uncensored edit are on the [AtomicChat card](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF) and the [Strata DeepSeek page](https://strata.atomgit.com/DEEPSEEK41.html).
+Quality numbers for the quant and the uncensored edit are on the [AtomicChat card](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF) and the [Strata DeepSeek page](https://strata.atomgit.com/DEEPSEEK41.html). The speed lines above are the earlier 1017 IQ2_XS runs.
